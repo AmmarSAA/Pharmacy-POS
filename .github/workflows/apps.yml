@@ -39,6 +39,9 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
+      - name: Check printer and scanner detection
+        if: runner.os == 'Windows'
+        run: node -e "require('./windows-devices').windowsDevices().then((d) => { console.log(d); if (!d || !d.printers.length || !Array.isArray(d.scanners)) process.exit(1) })"
       - name: Build installer
         run: npx electron-builder --publish never
         env:

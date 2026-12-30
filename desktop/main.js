@@ -3,7 +3,7 @@
 const { app, BrowserWindow, Menu, session, shell, dialog, ipcMain } = require('electron')
 const fs = require('fs')
 const path = require('path')
-const { execFile } = require('child_process')
+const { windowsDevices } = require('./windows-devices')
 
 const DEFAULT_URL = 'https://pharmacy.z88.tech'
 
@@ -73,27 +73,6 @@ async function printReceipt({ html, css }) {
 }
 
 // ---- device status (Settings → Devices) ----
-// Windows knows whether a printer is reachable and which USB devices are present. Scanners show up as
-// plain keyboards, so they are recognised by maker (USB vendor id).
-const SCANNER_MAKERS = { '0C2E': 'Honeywell', '05E0': 'Zebra', '05F9': 'Datalogic', '1EAB': 'Newland', '065A': 'Opticon' }
-const WINDOWS_QUERY = `
-$ErrorActionPreference = 'SilentlyContinue'
-$p = @(Get-CimInstance Win32_Printer | ForEach-Object { @{ name = $_.Name; offline = [bool]($_.WorkOffline -or $_.PrinterStatus -eq 7) } })
-$s = @(Get-CimInstance Win32_PnPEntity | Where-Object { $_.Present -and $_.DeviceID -match '^USB\\\\VID_(${Object.keys(SCANNER_MAKERS).join('|')})&' -and $_.DeviceID -notmatch '&MI_' } | ForEach-Object { $_.DeviceID.Substring(8, 4) })
-@{ printers = $p; scanners = $s } | ConvertTo-Json -Depth 4 -Compress`
-
-function windowsDevices() {
-  return new Promise((resolve) => {
-    execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', WINDOWS_QUERY], { windowsHide: true, timeout: 10000 }, (err, out) => {
-      try {
-        resolve(err ? null : JSON.parse(out))
-      } catch {
-        resolve(null)
-      }
-    })
-  })
-}
-
 async function deviceStatus() {
   const [installed, windows] = await Promise.all([
     win.webContents.getPrintersAsync(),
@@ -103,7 +82,7 @@ async function deviceStatus() {
   return {
     receiptPrinter: readConfig().receiptPrinter || '',
     printers: installed.map((p) => ({ name: p.name, offline: offline.get(p.name) ?? null })),
-    scanners: (windows?.scanners || []).map((id) => `${SCANNER_MAKERS[id.toUpperCase()] || 'Barcode'} scanner`),
+    scanners: windows?.scanners || [],
   }
 }
 

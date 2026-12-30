@@ -1,7 +1,7 @@
 {
   "name": "pharmacy-pos-desktop",
   "productName": "Pharmacy POS",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pharmacy POS desktop app: the counter, stock and reports in their own window, with direct receipt printing",
   "author": "Syed Ammar Ahmed",
   "homepage": "https://pharmacy.z88.tech",
@@ -30,6 +30,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "windows-devices.js",
       "offline.html",
       "build/icon.png",
       "package.json"
