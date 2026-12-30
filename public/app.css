@@ -321,3 +321,7 @@ details.panel[open] > summary { margin-bottom: 10px; }
 .faq-q { width: 100%; text-align: left; border: none; background: none; padding: 12px 16px; font-weight: 600; border-radius: 0; }
 .faq-a { padding: 0 16px 14px; }
 .btn-link { border: none; background: none; color: var(--accent); padding: 4px 0; text-decoration: underline; }
+.device-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.device-name { flex: 1; min-width: 200px; }
+.device-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; min-width: 230px; }
+@media (max-width: 700px) { .device-actions { min-width: 0; width: 100%; justify-content: flex-start; } .device-actions:empty { display: none; } }

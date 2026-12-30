@@ -3,6 +3,7 @@
 import { mountAssistant, assistantOwnerSection } from './assistant.js'
 import { icon } from './icons.js'
 import { offline, syncNow, localStamp } from './offline.js'
+import { mountDevices } from './devices.js'
 
 const $ = (sel, root = document) => root.querySelector(sel)
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
@@ -3084,6 +3085,7 @@ async function settingsView(view) {
       <label class="field">Receipt footer<textarea name="receipt_footer" rows="2" ${admin ? '' : 'disabled'}>${esc(s.receipt_footer)}</textarea></label>
       ${admin ? '<div><button class="primary">Save settings</button></div>' : '<p class="muted">Only an admin can change these.</p>'}
     </form>
+    <section class="panel stack" id="devices"></section>
     <form class="panel stack" id="pw">
       <h2>Change your password</h2>
       <div class="grid">
@@ -3111,7 +3113,11 @@ async function settingsView(view) {
     e.target.reset()
     toast('Password changed')
   }))
+  return mountDevices($('#devices', view), { esc, modal, toast, printTest: () => printHtml(testPageHtml()) })
 }
+
+const testPageHtml = () => `<div class="receipt"><div style="text-align:center"><b>${esc(state.settings.pharmacy_name)}</b><br>Printer test<br>${esc(localStamp())}</div>
+  <hr><div>1234567890 ABCDEFGHIJKLMNOPQRSTUVWXYZ</div><div>Rs 1,250.00</div><hr><div style="text-align:center">If you can read this, the printer works.</div></div>`
 
 // ---------- till ----------
 
@@ -3375,6 +3381,7 @@ async function ownerView(view) {
         <button class="danger" style="align-self:flex-end">Transfer…</button>
       </div>
     </form>
+    <form class="panel stack" id="sample"><h2>Sample data</h2><div id="sample-body"><p class="muted">Loading…</p></div></form>
     <div class="panel">
       <h2>Audit log</h2>
       <div class="table-wrap" id="audit"><p class="muted">Loading…</p></div>
@@ -3400,6 +3407,33 @@ async function ownerView(view) {
     toast('Policies saved')
     loadAudit().catch(() => {})
   }))
+
+  async function loadSample() {
+    const s = await get('/owner/sample-data')
+    const real = s.real_sales + s.real_purchases
+    $('#sample-body', view).innerHTML = `${s.loaded_at
+      ? `<p style="margin-top:0"><span class="badge near">Loaded</span> ${plural(s.sales, 'sample sale')} and ${plural(s.purchases, 'sample purchase')}, added ${esc(s.loaded_at.slice(0, 16))}.
+          They count in every report until you remove them. Real records are kept when you do.</p>`
+      : `<p class="muted" style="margin-top:0">Adds two months of made-up purchases and sales for about 36 of your own items, so you can try the demand list, dashboard and reports. You can remove it again at any time.</p>
+        ${real ? `<p><b>This pharmacy has ${plural(s.real_sales, 'real sale')} and ${plural(s.real_purchases, 'real purchase')}.</b> Sample figures would be added to your real reports until removed.</p>
+          <label class="row"><input type="checkbox" name="mix" required> Mix sample data in anyway</label>` : ''}`}
+      <div class="row"><label class="field" style="flex:1;max-width:320px">Your password (to confirm)<input name="current_password" type="password" required autocomplete="current-password"></label>
+        <button class="${s.loaded_at ? 'danger' : 'primary'}" style="align-self:flex-end">${s.loaded_at ? 'Remove sample data' : 'Load sample data'}</button></div>`
+    $('#sample', view).onsubmit = guard(async (e) => {
+      e.preventDefault()
+      const btn = $('button', e.target)
+      btn.disabled = true
+      try {
+        const r = await post(`/owner/sample-data${s.loaded_at ? '/remove' : ''}`, formData(e.target))
+        toast(s.loaded_at ? 'Sample data removed' : `Added ${plural(r.sales, 'sale')} and ${plural(r.purchases, 'purchase')}`)
+      } finally {
+        btn.disabled = false
+      }
+      await loadSample()
+      loadAudit().catch(() => {})
+    })
+  }
+  guard(loadSample)()
 
   const users = await get('/users').catch(() => [])
   const admins = users.filter((u) => u.role === 'admin' && u.active && u.id !== state.user.id)

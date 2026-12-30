@@ -1,8 +1,8 @@
 // Service worker: lets the app open without a connection (the counter can then sell offline,
 // see offline.js). App files are fetched fresh when online and served from the cache when not.
 // API responses are never cached; the app keeps its own offline data.
-const CACHE = 'pharmacy-pos-v1'
-const SHELL = ['/', '/index.html', '/app.js', '/app.css', '/assistant.js', '/assistant.css', '/icons.js', '/offline.js',
+const CACHE = 'pharmacy-pos-v2'
+const SHELL = ['/', '/index.html', '/app.js', '/app.css', '/assistant.js', '/assistant.css', '/icons.js', '/offline.js', '/devices.js',
   '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/icons/apple-touch-icon.png']
 
 self.addEventListener('install', (event) => {

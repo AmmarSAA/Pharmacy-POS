@@ -4,6 +4,7 @@ import { getSettings, setSetting, PROTECTED_SETTINGS } from '../db.js'
 import { PRIVATE_SETTINGS } from '../auth.js'
 import { HttpError, badRequest, reqInt } from '../lib/http.js'
 import { audit } from '../lib/audit.js'
+import { sampleStatus, loadSampleData, removeSampleData } from '../lib/sample-data.js'
 
 // Values each protected setting may take.
 const PROTECTED_RULES = {
@@ -54,6 +55,25 @@ export default function ownerRoutes(db) {
     const s = await getSettings(db)
     for (const k of PRIVATE_SETTINGS) delete s[k]
     res.json(s)
+  })
+
+  // Sample purchases and sales for trying the app; removing them leaves real records alone.
+  r.get('/sample-data', async (req, res) => res.json(await sampleStatus(db)))
+
+  // Body: { current_password, mix? } (mix: true allows loading next to real sales)
+  r.post('/sample-data', async (req, res) => {
+    await confirmPassword(db, req.user.id, req.body.current_password)
+    const made = await loadSampleData(db, req.user.id, { mix: req.body.mix === true })
+    await audit(db, req.user.id, 'sample_data.load', made)
+    res.status(201).json(made)
+  })
+
+  // Body: { current_password }
+  r.post('/sample-data/remove', async (req, res) => {
+    await confirmPassword(db, req.user.id, req.body.current_password)
+    const gone = await removeSampleData(db)
+    await audit(db, req.user.id, 'sample_data.remove', gone)
+    res.json(gone)
   })
 
   r.get('/audit', async (req, res) => {

@@ -68,4 +68,5 @@ export function authenticate(db) {
 
 // Settings keys that must never be exposed or edited through the API.
 // assistant_api_key: a Groq key saved by the owner (the GROQ_API_KEY secret takes precedence).
-export const PRIVATE_SETTINGS = ['jwt_secret', 'assistant_api_key']
+// sample_data: when sample data was loaded (see lib/sample-data.js).
+export const PRIVATE_SETTINGS = ['jwt_secret', 'assistant_api_key', 'sample_data']

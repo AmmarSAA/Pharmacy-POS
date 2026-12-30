@@ -58,6 +58,13 @@ Cloudflare Workers at pharmacy.z88.tech or on any PC, and tills open it in a bro
 - The assistant can do it too: "make a demand list for Premier" → it checks the suggestions and, after you
   approve, creates the list. It can also mark an item as not needed
 
+**Devices and sample data** (Round 12)
+- Settings → Devices on this computer: connected / disconnected / not checked for the receipt printer, barcode
+  scanner, camera, microphone and internet, with a printer test page and a scanner test. In Chrome or Edge, link a
+  USB printer or scanner once to follow it live; the Windows desktop app reads printers and known scanners itself
+- Owner → Sample data: two months of made-up purchases and sales on your own item list, to try demand
+  suggestions, the dashboard and reports; one click removes it and keeps real records
+
 **Purchasing, users & reports**
 - Suppliers (with NTN and drug licence number) and stock receiving against supplier invoices, including bonus units
 - 3 built-in roles — **cashier** (sell, own sales only), **pharmacist** (plus controlled drugs, returns, stock, purchases, reports), **admin** (plus users and settings) — or build a **custom role** from the same permission list (Round 7), e.g. a role that can only manage purchasing

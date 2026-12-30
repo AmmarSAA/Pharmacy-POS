@@ -311,3 +311,15 @@ the project's existing no-build-step, dependency-light front end.
 All 4 rounds requested (roles & permissions, operations gaps, people & HR, scheduling &
 collaboration, business intelligence — 5 rounds once the foundational roles/permissions work is
 split out) are complete: 128 tests passing on Node, zero regressions in any prior round.
+
+## Round 12 (sample data and device status)
+
+- `src/lib/sample-data.js`, `GET/POST /api/owner/sample-data`, `POST /api/owner/sample-data/remove` (owner and
+  password). Records carry `sample: 1`. Uses priced OTC items that never had stock. Refuses to mix with real sales or
+  purchases unless `mix: true`. Removal keeps sample batches or suppliers that real records point to, with only the real stock.
+  Sample sales use invoice numbers from the normal sequence, so removing them leaves a gap.
+- `public/devices.js`: a browser cannot list printers or keyboard-type scanners, so status comes from a USB device
+  linked once (WebUSB), from a scan (fast key burst ending in Enter/Tab), or from the desktop app
+  (`deviceStatus`: Win32_Printer and USB vendor ids). Whatever cannot be known shows "Not checked".
+- The desktop part needs a new desktop release; older installs show "Not checked" for the printer.
+- Tests: 132 on Node; browser check of link/unplug/replug (simulated USB), scan test, load and removal.
